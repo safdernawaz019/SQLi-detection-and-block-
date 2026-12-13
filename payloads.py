@@ -1,0 +1,26 @@
+"""Attack playground: ready-made payloads and their explanations."""
+
+PAYLOADS = [
+    {"group": "Normal", "label": "Valid login", "u": "admin", "p": "admin123",
+     "info": "Correct credentials. The login should succeed in all three modes."},
+    {"group": "Attacks", "label": "Tautology", "u": "admin' OR '1'='1", "p": "x",
+     "info": "Makes the condition always true: WHERE username='admin' OR '1'='1'. In Vulnerable mode the password check is bypassed."},
+    {"group": "Attacks", "label": "Comment", "u": "admin'--", "p": "x",
+     "info": "Everything after -- becomes a SQL comment, so the password condition never runs."},
+    {"group": "Attacks", "label": "UNION SELECT", "u": "' UNION SELECT 1,2--", "p": "x",
+     "info": "Appends the result of a second query to the original one. Real attackers use this to pull data out of other tables."},
+    {"group": "Attacks", "label": "DROP TABLE", "u": "x'; DROP TABLE users;--", "p": "x",
+     "info": "Stacked query: a ; followed by a new command. (SQLite runs only one statement per execute, but the pattern is still dangerous.)"},
+    {"group": "Attacks", "label": "Time based", "u": "x' AND sleep(5)--", "p": "x",
+     "info": "Blind attack: the attacker learns yes/no answers from how long the server takes to respond."},
+    {"group": "Obfuscated", "label": "URL encoded", "u": "admin%27%20OR%20%271%27%3D%271", "p": "x",
+     "info": "%27 is ' and %20 is a space. The normalizer decodes it and catches the real attack."},
+    {"group": "Obfuscated", "label": "Comment spaces", "u": "admin'/**/OR/**/'1'='1", "p": "x",
+     "info": "Uses /**/ instead of spaces to try to fool simple filters."},
+    {"group": "Obfuscated", "label": "Mixed case", "u": "' UnIoN SeLeCt 1,2--", "p": "x",
+     "info": "Mixes upper and lower case to bypass keyword filters. The detector is case-insensitive."},
+    {"group": "Validation", "label": "Short username", "u": "ab", "p": "admin123",
+     "info": "Username has fewer than 3 characters. Validation mode rejects it."},
+    {"group": "Validation", "label": "Space in username", "u": "admin user", "p": "admin123",
+     "info": "A space is not in the whitelist, so Validation mode blocks it."},
+]
